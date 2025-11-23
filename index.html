@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMSK Smart Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Default Dark Theme */
+        :root {
+            --color-primary-bg: #000000; /* Pure black */
+            --color-secondary-bg: #0a0a0a; /* Very dark grey for side panels/secondary areas */
+            --color-keypad-bg: #0d0d0d; /* Slightly different very dark grey for keypad */
+            --color-display-bg: #121212; /* Dark grey for display area */
+            --color-number-key-bg: #222222; /* Dark grey for number keys */
+            --color-operator-key-bg: #333333; /* Darker grey for operator keys */
+            --color-accent-key-bg: #00C853; /* Premium Green accent */
+            --color-text: #ffffff;
+            --color-sub-text: #b0b0b0;
+            --color-accent: #00C853; /* Premium Green accent */
+            --color-error: #ef4444;
+            --color-border: #2e2e2e; /* Dark border for subtle separation */
+        }
+
+        /* Light Theme */
+        .theme-light {
+            --color-primary-bg: #ffffff;
+            --color-secondary-bg: #f3f4f6;
+            --color-keypad-bg: #e5e7eb;
+            --color-display-bg: #ffffff;
+            --color-number-key-bg: #d1d5db;
+            --color-operator-key-bg: #a1a1aa;
+            --color-accent-key-bg: #007aff; /* Blue */
+            --color-text: #1f2937;
+            --color-sub-text: #6b7280;
+            --color-accent: #007aff;
+            --color-error: #dc2626;
+            --color-border: #d1d5db;
+        }
+
+        /* Accent Theme (e.g., Purple) */
+        .theme-accent {
+            --color-primary-bg: #2d004d;
+            --color-secondary-bg: #4f0088;
+            --color-keypad-bg: #3a0066;
+            --color-display-bg: #5f00a5;
+            --color-number-key-bg: #6c00ba;
+            --color-operator-key-bg: #9d2ec9;
+            --color-accent-key-bg: #e6b3ff;
+            --color-text: #ffffff;
+            --color-sub-text: #cccccc;
+            --color-accent: #e6b3ff;
+            --color-error: #ef4444;
+            --color-border: #9d2ec9;
+        }
+
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: var(--color-primary-bg);
+            color: var(--color-text);
+            margin: 0;
+            overflow: hidden; /* Prevent body scroll when panels open */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #root {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+            max-width: 450px; /* Max width for phone-like experience */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden; /* Ensure content inside root doesn't overflow */
+        }
+
+        /* Custom scrollbar for panels */
+        .scrollable-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollable-panel::-webkit-scrollbar-track {
+            background: var(--color-secondary-bg);
+        }
+        .scrollable-panel::-webkit-scrollbar-thumb {
+            background: var(--color-operator-key-bg);
+            border-radius: 3px;
+        }
+        .scrollable-panel::-webkit-scrollbar-thumb:hover {
+            background: var(--color-accent);
+        }
+
+        /* Animations */
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeOutSlideDown {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+        @keyframes fadeOutSlideUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+
+        .animate-fadeInScale {
+            animation: fadeInScale 0.8s ease-out forwards;
+        }
+        .animate-fadeOutSlideDown {
+            animation: fadeOutSlideDown 0.5s ease-in forwards;
+        }
+        .animate-fadeOutSlideUp {
+            animation: fadeOutSlideUp 0.5s ease-in forwards;
+        }
+        .animate-splash-text {
+            animation: fadeInScale 0.8s ease-out forwards;
+        }
+    </style>
+    <script>
+            tailwind.config = {
+                darkMode: 'class', // Enable dark mode based on 'dark' class
+                theme: {
+                    extend: {
+                        colors: {
+                            primaryBg: 'var(--color-primary-bg)',
+                            secondaryBg: 'var(--color-secondary-bg)',
+                            keypadBg: 'var(--color-keypad-bg)',
+                            displayBg: 'var(--color-display-bg)',
+                            numberKeyBg: 'var(--color-number-key-bg)',
+                            operatorKeyBg: 'var(--color-operator-key-bg)',
+                            accentKeyBg: 'var(--color-accent-key-bg)',
+                            textColor: 'var(--color-text)',
+                            subTextColor: 'var(--color-sub-text)',
+                            accentColor: 'var(--color-accent)',
+                            errorColor: 'var(--color-error)',
+                            borderColor: 'var(--color-border)',
+                        },
+                        animation: {
+                            'spin-slow': 'spin 3s linear infinite',
+                            'fadeInScale': 'fadeInScale 0.8s ease-out forwards',
+                            'fadeOutSlideDown': 'fadeOutSlideDown 0.5s ease-in forwards',
+                            'fadeOutSlideUp': 'fadeOutSlideUp 0.5s ease-in forwards',
+                        },
+                        keyframes: {
+                            fadeInScale: {
+                                '0%': { opacity: '0', transform: 'scale(0.95)' },
+                                '100%': { opacity: '1', transform: 'scale(1)' },
+                            },
+                            fadeOutSlideDown: {
+                                '0%': { opacity: '1', transform: 'translateY(0)' },
+                                '100%': { opacity: '0', transform: 'translateY(20px)' },
+                            },
+                            fadeOutSlideUp: {
+                                '0%': { opacity: '1', transform: 'translateY(0)' },
+                                '100%': { opacity: '0', transform: 'translateY(-20px)' },
+                            },
+                        },
+                        backdropBlur: {
+                            sm: '4px',
+                            md: '8px',
+                            lg: '16px',
+                            xl: '24px',
+                        }
+                    },
+                },
+            }
+        </script>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-primaryBg text-textColor transition-colors duration-300">
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
